@@ -4,7 +4,7 @@
 > Part of the [Masterplan Infinite Weave](https://www.the-master-plan.com/) ecosystem.
 > Created by Shawn Knight.
 
-**Notes:** nodus-state is optional via try/except fallback.
+**Notes:** requires nodus-state (SessionKey); there is no fallback.
 
 ## Status
 

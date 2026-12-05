@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+**`nodus-state` is now a required dependency.** It was an optional extra; an
+install without it now gets nodus-state with it, so nothing that worked stops
+working. `nodus-session[nodus-state]` still resolves.
+
+### Fixed
+
+- **#2: Without nodus-state, every user of an agent shared one session.**
+  When `nodus_state` was not importable, `entry.py` defined a stand-in
+  `SessionKey` whose `to_string()` returned only `agent_id`, dropping channel,
+  peer and thread. `InMemorySessionStore` keys entries by that string, so two
+  peers talking to one agent read and wrote the same transcript. A plain
+  `pip install nodus-session`, and `pip install nodus-router[session]`, both
+  installed exactly that configuration. The stand-in is gone and nodus-state is
+  required, so the key is always the real one.
+
 ## [0.1.0] - 2026-05-31
 
 ### Added

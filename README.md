@@ -3,17 +3,14 @@
 > **Status:** v0.1.0 — published on [PyPI](https://pypi.org/project/nodus-session/).
 
 Full session lifecycle for multi-channel AI systems. Manages conversation
-entries, transcripts, pruning, and compaction. Zero required dependencies —
-pure Python stdlib. Optionally integrates with `nodus-state` for typed
-session keys.
+entries, transcripts, pruning, and compaction. Pure Python; its one
+dependency is `nodus-state`, which defines the `SessionKey` every session is
+stored under.
 
 ## Install
 
 ```bash
 pip install nodus-session
-
-# With nodus-state integration (typed SessionKey)
-pip install "nodus-session[nodus-state]"
 ```
 
 ## Usage
