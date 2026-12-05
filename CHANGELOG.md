@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-05
+
 **`nodus-state` is now a required dependency.** It was an optional extra; an
 install without it now gets nodus-state with it, so nothing that worked stops
 working. `nodus-session[nodus-state]` still resolves.
