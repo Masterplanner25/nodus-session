@@ -5,8 +5,8 @@
 Conversation-session lifecycle: `SessionEntry` (transcript, metadata, provenance,
 timestamps, compaction count), the `SessionStore` protocol with a thread-safe
 `InMemorySessionStore`, `SessionPruningPolicy`, and `SessionManager` (`get_or_create`,
-`append_message`, `prune`, `compact`). Published to **PyPI** as `nodus-session`. No required
-dependencies; `nodus-state` is the optional `[nodus-state]` extra.
+`append_message`, `prune`, `compact`). Published to **PyPI** as `nodus-session`. One
+required dependency, `nodus-state` (since #2; it was an optional extra through 0.1.0).
 
 How it relates to Nodus:
 
@@ -29,19 +29,19 @@ runs with the real `SessionKey`. **There is no CI in this repo**: a local run is
 check before merge. Ruff is not configured and runs nowhere; `ruff check .` currently
 reports one E702 in `tests/test_session.py`.
 
-**The suite never runs without nodus-state**, so it does not exercise the fallback below.
+`tests/test_session_identity.py` runs one check in a subprocess with `nodus_state` hidden
+from the importer: importing this package must fail, not fall back.
 
 ## Rules
 
-- **The fallback `SessionKey` in `entry.py` is not equivalent to nodus-state's.** When
-  nodus-state is not installed, `entry.py` defines a stub whose `to_string()` returns only
-  `agent_id`. `InMemorySessionStore` keys entries by `to_string()`, so every session of one
-  agent becomes a single entry: two peers on the same channel share one transcript.
-  Reproduced on 2026-12-05 by hiding `nodus_state` from the import system: with it, two
-  keys for agent `a` (peers `U1`, `U2`) give two entries; without it, one entry, and `U2`
-  sees `U1`'s message. `pip install nodus-session` alone produces that configuration,
-  because nodus-state is only an extra. Do not build on the stub's behaviour; a change to
-  `SessionKey` handling needs a test with nodus-state absent.
+- **Never reintroduce a fallback `SessionKey`.** Through 0.1.0, `entry.py` defined a stub
+  for when nodus-state was absent, and its `to_string()` returned only `agent_id`.
+  `InMemorySessionStore` keys entries by `to_string()`, so every user of one agent shared a
+  transcript (#2, reproduced: peer `U2` read peer `U1`'s message). nodus-state is required
+  now. Session identity must come from the one `SessionKey` definition.
+- nodus-router has its own stand-in `SessionKey` in `nodus_router/resolver.py` for when
+  this package is absent. Its `to_string()` drops `thread`, so the same hazard exists there
+  for thread-scoped sessions.
 - A `SessionStore` implementation must keep `load`/`save`/`delete`/`list_by_agent` and
   must not key on anything coarser than the full `SessionKey`.
 

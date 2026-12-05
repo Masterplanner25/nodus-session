@@ -5,20 +5,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
-try:
-    from nodus_state import SessionKey
-except ImportError:
-    # Fallback when nodus-state isn't installed (for minimal test environments)
-    from dataclasses import dataclass as _dc
-    @_dc
-    class SessionKey:  # type: ignore[no-redef]
-        agent_id: str
-        channel: str | None = None
-        peer: str | None = None
-        thread: str | None = None
-        def to_string(self): return self.agent_id
-        @classmethod
-        def from_string(cls, raw): return cls(agent_id=raw)
+# Required, not optional (#2). There used to be a fallback stub here for when
+# nodus-state was absent, and its `to_string()` returned only `agent_id`. Stores
+# key entries by that string, so every user of one agent shared one session.
+# A stub would have to match nodus-state's identity format exactly to be safe;
+# depending on the package is the only way to guarantee that.
+from nodus_state import SessionKey
 
 
 @dataclass
