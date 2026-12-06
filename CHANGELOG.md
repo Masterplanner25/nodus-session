@@ -28,3 +28,6 @@ working. `nodus-session[nodus-state]` still resolves.
 - `SessionManager` — `get_or_create`, `append_message`, `prune`, `compact` lifecycle operations
 - Optional integration with `nodus-state` `SessionKey`; falls back to a minimal stub when nodus-state is not installed
 - Zero required dependencies — pure Python stdlib
+
+[0.1.1]: https://github.com/Masterplanner25/nodus-session/releases/tag/v0.1.1
+[0.1.0]: https://pypi.org/project/nodus-session/0.1.0/

@@ -8,12 +8,12 @@
 
 ## Status
 
-v0.1.1 — published on PyPI. All GitHub repos aligned at github.com/Masterplanner25.
+v0.1.1 — published on PyPI: https://pypi.org/project/nodus-session/
 
 ## Install
 
 ```
-pip install nodus-session  # once published
+pip install nodus-session
 pip install -e . --no-deps  # dev install
 ```
 

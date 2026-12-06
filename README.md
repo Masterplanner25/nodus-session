@@ -61,9 +61,23 @@ manager = SessionManager(InMemorySessionStore(), policy=policy)
 deleted = manager.prune(agent_id="assistant")
 ```
 
+`prune()` deletes sessions older than `max_age_days` or inactive for longer
+than `max_inactivity_days`, then, when `agent_id` is given, keeps only that
+agent's `max_sessions_per_agent` most recently active sessions. It never
+compacts: `max_messages` is read only by `policy.should_compact(entry)`, which
+you call yourself before `compact()`. `prune()` with no `agent_id` skips the
+per-agent limit.
+
 ### Compaction
 
 ```python
+from nodus_session import SessionManager, InMemorySessionStore, SessionKey
+
+manager = SessionManager(InMemorySessionStore())
+key = SessionKey(agent_id="assistant", channel="api", peer="user-42")
+for i in range(60):
+    manager.append_message(key, {"role": "user", "content": f"message {i}"})
+
 # Pass any callable (messages: list[dict]) -> list[dict]
 def keep_last_50(messages):
     return messages[-50:]
@@ -71,3 +85,10 @@ def keep_last_50(messages):
 removed = manager.compact(key, strategy=keep_last_50)
 print(f"Compacted {removed} messages")
 ```
+
+```
+Compacted 10 messages
+```
+
+`strategy` may also be an object with a `compact(messages)` method. A session
+that does not exist returns `0`.

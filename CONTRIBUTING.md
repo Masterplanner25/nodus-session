@@ -17,7 +17,7 @@ pytest tests/ -q
 ## Code style
 
 - Python 3.11+
-- Zero required external dependencies (stdlib only)
+- One required dependency, `nodus-state` (it defines `SessionKey`); add no others
 - Type hints on all public functions and classes
 
 ## Submitting changes
