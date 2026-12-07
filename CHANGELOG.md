@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 **`prune()` without `agent_id` now applies the whole policy, or raises** (#6). On
 `InMemorySessionStore` it now also enforces `max_sessions_per_agent`, so it can delete
 more sessions than before. On a store with no `list_all()` it raises `TypeError`,
@@ -68,5 +70,6 @@ working. `nodus-session[nodus-state]` still resolves.
 - Optional integration with `nodus-state` `SessionKey`; falls back to a minimal stub when nodus-state is not installed
 - Zero required dependencies — pure Python stdlib
 
+[0.2.0]: https://github.com/Masterplanner25/nodus-session/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Masterplanner25/nodus-session/releases/tag/v0.1.1
 [0.1.0]: https://pypi.org/project/nodus-session/0.1.0/
