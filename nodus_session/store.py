@@ -21,6 +21,10 @@ class SessionStore(Protocol):
     def delete(self, key: SessionKey) -> bool: ...
     def list_by_agent(self, agent_id: str) -> list[SessionEntry]: ...
 
+    # Optional, and not part of the protocol, so existing stores still satisfy
+    # it: ``list_all() -> list[SessionEntry]``. ``SessionManager.prune()`` with
+    # no ``agent_id`` needs it, and raises TypeError for a store without it.
+
 
 class InMemorySessionStore:
     """Thread-safe in-process session store for tests and single-process apps."""
@@ -50,6 +54,11 @@ class InMemorySessionStore:
                 e for e in self._sessions.values()
                 if _agent_id_of(e) == agent_id
             ]
+
+    def list_all(self) -> list[SessionEntry]:
+        """Every stored session, for ``SessionManager.prune()`` without an agent."""
+        with self._lock:
+            return list(self._sessions.values())
 
     def __len__(self) -> int:
         with self._lock:

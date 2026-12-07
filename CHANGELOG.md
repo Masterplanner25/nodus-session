@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+**`prune()` without `agent_id` now applies the whole policy, or raises** (#6). On
+`InMemorySessionStore` it now also enforces `max_sessions_per_agent`, so it can delete
+more sessions than before. On a store with no `list_all()` it raises `TypeError`,
+where it silently deleted nothing. `prune(agent_id=...)` is unchanged. Under the
+README's Compatibility rules, deleting more and raising where it returned make the
+next release a minor (0.2.0).
+
+### Fixed
+
+- **#6: `prune()` without `agent_id` pruned nothing on other stores, and skipped
+  `max_sessions_per_agent`.** With no `agent_id`, `SessionManager.prune()` read the
+  store's private `_sessions`, which only `InMemorySessionStore` has. Any other
+  `SessionStore` fell through to `list_by_agent("")`, so `prune()` deleted nothing and
+  returned 0 whatever the policy. The per-agent limit was also guarded by
+  `agent_id is not None`. On the issue's data, the same policy gave four different
+  answers (0, 2, 1, 2). Now:
+  - `prune()` lists sessions through `list_by_agent(agent_id)`, or, without an agent,
+    through the store's new **optional** `list_all()`. `InMemorySessionStore` has one.
+    It isn't added to the `SessionStore` protocol, so existing stores still satisfy it;
+  - a store without `list_all()` makes `prune()` with no agent raise `TypeError`;
+  - the per-agent limit applies to each agent in either case, keeping the most
+    recently active sessions;
+  - the private-attribute lookup is gone.
+
 ### Added
 
 - **`py.typed`.** The package already had type hints, but without this marker mypy
