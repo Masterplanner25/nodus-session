@@ -75,7 +75,7 @@ and `llms.txt` carry a status line naming the version; update them when releasin
 
 ## Release
 
-Published on PyPI by hand; no tags or GitHub releases exist for past versions.
+Published on PyPI by hand. 0.1.0 has no tag or GitHub release; 0.1.1 and later do.
 
 1. `CHANGELOG.md` `[Unreleased]` → `[X.Y.Z] - date`; bump `pyproject.toml`.
 2. Run the suite. PR to `main` and merge it (`main` requires a PR).
