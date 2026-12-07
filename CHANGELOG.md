@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`py.typed`.** The package already had type hints, but without this marker mypy
+  and other type checkers ignored them in an installed copy.
+- **PyPI metadata.** Adds Python 3.13 (CI runs 3.11–3.13), `Typing :: Typed`, and
+  Changelog and Issues links. `license` is now the SPDX expression `"MIT"` rather than
+  the deprecated `{ text = ... }` table.
+- **README: "Compatibility" and "Development".** Lists what nodus-router, Infinity
+  Claw and custom stores rely on, and which changes break them.
+
+### Changed
+
+- **SECURITY: 0.1.0 is no longer supported.** It has #2; 0.1.1 is the supported
+  release.
+
 ## [0.1.1] - 2026-12-05
 
 **`nodus-state` is now a required dependency.** It was an optional extra; an
