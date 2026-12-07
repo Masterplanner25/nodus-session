@@ -62,11 +62,17 @@ deleted = manager.prune(agent_id="assistant")
 ```
 
 `prune()` deletes sessions older than `max_age_days` or inactive for longer
-than `max_inactivity_days`, then, when `agent_id` is given, keeps only that
-agent's `max_sessions_per_agent` most recently active sessions. It never
-compacts: `max_messages` is read only by `policy.should_compact(entry)`, which
-you call yourself before `compact()`. `prune()` with no `agent_id` skips the
-per-agent limit.
+than `max_inactivity_days`, then keeps only each agent's `max_sessions_per_agent`
+most recently active sessions. With `agent_id` it works on that agent's sessions
+(`list_by_agent`); without it, on every session in the store, which needs the
+store's optional `list_all()` method (`InMemorySessionStore` has one). A store
+without `list_all()` makes `prune()` with no `agent_id` raise `TypeError`, rather
+than prune nothing. Through 0.1.1, `prune()` with no `agent_id` skipped the
+per-agent limit, and on a store other than `InMemorySessionStore` deleted nothing
+at all (#6).
+
+It never compacts: `max_messages` is read only by `policy.should_compact(entry)`,
+which you call yourself before `compact()`.
 
 ### Compaction
 

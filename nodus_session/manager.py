@@ -5,7 +5,7 @@ from typing import Any, Optional
 
 from .entry import SessionEntry, SessionKey
 from .policy import SessionPruningPolicy
-from .store import SessionStore
+from .store import SessionStore, _agent_id_of as _agent_of
 
 
 class SessionManager:
@@ -54,44 +54,54 @@ class SessionManager:
     def prune(self, agent_id: str | None = None) -> int:
         """Delete sessions that violate the policy.
 
+        First every session older than ``max_age_days`` or inactive for longer
+        than ``max_inactivity_days``; then, per agent, all but the
+        ``max_sessions_per_agent`` most recently active.
+
         Args:
-            agent_id: Limit pruning to sessions for this agent.
+            agent_id: Only this agent's sessions (via ``list_by_agent``). When
+                None, every session in the store, which needs the store's
+                optional ``list_all()``.
 
         Returns:
             Number of sessions deleted.
+
+        Raises:
+            TypeError: *agent_id* is None and the store has no ``list_all()``.
+                Through 0.1.1 that case pruned nothing and returned 0, and
+                without *agent_id* the per-agent limit was skipped even on
+                ``InMemorySessionStore`` (#6).
         """
         if self._policy is None:
             return 0
 
-        sessions = (
-            self._store.list_by_agent(agent_id)
-            if agent_id is not None
-            else self._store.list_by_agent("")  # all
-        )
-        # If no agent_id filter, get everything by listing all known sessions
-        if agent_id is None:
-            # Gather all agents from known sessions and list each
-            # (InMemorySessionStore doesn't have a list_all method — iterate via known entries)
-            all_sessions = []
-            if hasattr(self._store, "_sessions"):
-                all_sessions = list(getattr(self._store, "_sessions").values())
-            else:
-                all_sessions = sessions
-            sessions = all_sessions
+        if agent_id is not None:
+            sessions = self._store.list_by_agent(agent_id)
+        else:
+            list_all = getattr(self._store, "list_all", None)
+            if list_all is None:
+                raise TypeError(
+                    f"{type(self._store).__name__} has no list_all(), so prune() can't "
+                    "see every session: pass agent_id, or give the store a list_all()"
+                )
+            sessions = list_all()
 
         deleted = 0
+        survivors: dict[str, list[SessionEntry]] = {}
         for entry in sessions:
             if self._policy.should_delete(entry):
                 self._store.delete(entry.key)
                 deleted += 1
+            else:
+                survivors.setdefault(_agent_of(entry), []).append(entry)
 
-        # max_sessions_per_agent
-        if self._policy.max_sessions_per_agent is not None and agent_id is not None:
-            remaining = self._store.list_by_agent(agent_id)
-            remaining.sort(key=lambda e: e.last_active_at, reverse=True)
-            for old in remaining[self._policy.max_sessions_per_agent:]:
-                self._store.delete(old.key)
-                deleted += 1
+        limit = self._policy.max_sessions_per_agent
+        if limit is not None:
+            for entries in survivors.values():
+                entries.sort(key=lambda e: e.last_active_at, reverse=True)
+                for old in entries[limit:]:
+                    self._store.delete(old.key)
+                    deleted += 1
 
         return deleted
 
