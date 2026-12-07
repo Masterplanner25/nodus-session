@@ -92,3 +92,47 @@ Compacted 10 messages
 
 `strategy` may also be an object with a `compact(messages)` method. A session
 that does not exist returns `0`.
+
+## Compatibility
+
+What code depends on:
+- **`SessionKey`, and that it is nodus-state's.** nodus-router's
+  `RouteMatch.session_key` is this package's `SessionKey`, and sessions are stored
+  under the key's full `to_string()`. Anything coarser makes different users share a
+  transcript, which is what happened through 0.1.0 when nodus-state was missing (#2).
+- **The `SessionStore` protocol** (`load`, `save`, `delete`, `list_by_agent`), which
+  custom stores implement.
+- **`SessionManager` and `SessionEntry`**: their methods and fields. Infinity Claw's
+  session manager wraps `SessionManager`.
+- **What `prune()` and `compact()` delete**, since it can't be undone.
+
+CI's `dependents` job runs nodus-router's suite and Infinity Claw's session tests
+against every change here.
+
+**What counts as breaking:**
+
+| Change | Effect on existing code | Kind |
+|---|---|---|
+| A public name, method or field removed or renamed | Callers break | Breaking |
+| A method added to `SessionStore`, or a signature changed | Custom stores no longer satisfy it | Breaking |
+| How a session is keyed | Stored sessions are no longer found, or are shared | Breaking |
+| `prune()` or `compact()` deletes more, or different, data | Data callers expected to keep is lost | Breaking (behaviour) |
+| A new optional argument, field or method | None | Compatible |
+
+Before 1.0, a compatible change takes a patch release and a breaking change a
+minor release (0.x → 0.x+1). A breaking change's CHANGELOG entry opens by saying
+what breaks.
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and
+[CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
