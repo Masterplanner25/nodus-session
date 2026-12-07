@@ -63,7 +63,10 @@ from the importer: importing this package must fail, not fall back.
   this package is absent. Its `to_string()` drops `thread`, so the same hazard exists there
   for thread-scoped sessions.
 - A `SessionStore` implementation must keep `load`/`save`/`delete`/`list_by_agent` and
-  must not key on anything coarser than the full `SessionKey`.
+  must not key on anything coarser than the full `SessionKey`. `list_all()` is optional
+  and deliberately outside the protocol (#6): `prune()` with no `agent_id` uses it and
+  raises `TypeError` without it. Don't reach into a store's private attributes; that
+  is how a non-default store used to prune nothing.
 
 ## Version: one place
 

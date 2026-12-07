@@ -107,7 +107,8 @@ What code depends on:
   under the key's full `to_string()`. Anything coarser makes different users share a
   transcript, which is what happened through 0.1.0 when nodus-state was missing (#2).
 - **The `SessionStore` protocol** (`load`, `save`, `delete`, `list_by_agent`), which
-  custom stores implement.
+  custom stores implement. `list_all()` is optional: only `prune()` without an
+  `agent_id` needs it.
 - **`SessionManager` and `SessionEntry`**: their methods and fields. Infinity Claw's
   session manager wraps `SessionManager`.
 - **What `prune()` and `compact()` delete**, since it can't be undone.
